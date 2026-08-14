@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My 1 Billion Journey — Dhikr &amp; Dua Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,500&family=Cinzel:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============ TOKENS ============ */
+:root{
+  --bg-0:#060910;
+  --bg-1:#0B111E;
+  --bg-2:#111A2C;
+  --panel:#0F1729;
+  --panel-2:#141F36;
+  --line:rgba(201,164,92,0.14);
+  --line-strong:rgba(201,164,92,0.30);
+  --gold:#C9A45C;
+  --gold-bright:#E8C77E;
+  --gold-dim:#8A7442;
+  --cream:#F1E9D8;
+  --cream-dim:#C9C2B2;
+  --muted:#7C88A3;
+  --muted-2:#525E78;
+  --emerald:#6FA98B;
+  --emerald-glow:rgba(111,169,139,0.35);
+  --danger:#B96A5C;
+  --shadow:0 20px 60px -20px rgba(0,0,0,0.6);
+  --radius:18px;
+  --radius-sm:10px;
+  --serif:'Cormorant Garamond', serif;
+  --caps:'Cinzel', serif;
+  --sans:'Inter', sans-serif;
+  --mono:'JetBrains Mono', monospace;
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:
+    radial-gradient(ellipse 1200px 600px at 50% -10%, rgba(201,164,92,0.08), transparent 60%),
+    radial-gradient(ellipse 900px 500px at 85% 15%, rgba(111,169,139,0.05), transparent 60%),
+    linear-gradient(180deg, var(--bg-0), var(--bg-1) 40%, var(--bg-0));
+  color:var(--cream);
+  font-family:var(--sans);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.01ms !important; animation-iteration-count:1 !important; transition-duration:0.01ms !important; scroll-behavior:auto !important;}
+}
+
+/* starfield */
+.stars{position:fixed; inset:0; z-index:0; pointer-events:none; opacity:0.6;}
+.star{position:absolute; width:2px; height:2px; background:var(--gold-bright); border-radius:50%; opacity:0.5; animation:twinkle 4s ease-in-out infinite;}
+@keyframes twinkle{0%,100%{opacity:0.15;} 50%{opacity:0.85;}}
+
+a, button, input, select{font-family:inherit;}
+button{cursor:pointer;}
+:focus-visible{outline:2px solid var(--gold-bright); outline-offset:3px; border-radius:4px;}
+
+.wrap{max-width:1180px; margin:0 auto; padding:0 24px 120px; position:relative; z-index:1;}
+
+/* ============ HEADER ============ */
+header.hero{
+  padding:72px 24px 40px;
+  text-align:center;
+  position:relative;
+  z-index:1;
+}
+.crescent{
+  width:34px; height:34px; margin:0 auto 22px;
+  border-radius:50%;
+  box-shadow: -9px 0 0 0 var(--gold-bright);
+  background:transparent;
+  -webkit-mask: radial-gradient(circle 15px at 14px 17px, transparent 98%, #000 100%);
+  opacity:0.9;
+  filter: drop-shadow(0 0 14px rgba(232,199,126,0.5));
+}
+.eyebrow{
+  font-family:var(--caps);
+  letter-spacing:0.22em;
+  font-size:11px;
+  color:var(--gold);
+  text-transform:uppercase;
+}
+h1.title{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(38px, 6vw, 64px);
+  letter-spacing:0.01em;
+  margin:10px 0 12px;
+  background:linear-gradient(180deg, var(--cream), var(--gold-bright) 130%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+p.subtitle{
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:19px;
+  color:var(--cream-dim);
+  margin:0;
+}
+.cumulative-note{
+  margin-top:22px;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  font-family:var(--caps);
+  font-size:10px;
+  letter-spacing:0.14em;
+  color:var(--gold-dim);
+  border:1px solid var(--line);
+  padding:8px 16px;
+  border-radius:100px;
+  background:rgba(201,164,92,0.04);
+}
+
+/* ============ REMINDER STRIP ============ */
+.reminder{
+  max-width:680px; margin:34px auto 0;
+  text-align:center;
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:16.5px;
+  color:var(--cream-dim);
+  padding:16px 22px;
+  border-top:1px solid var(--line);
+  border-bottom:1px solid var(--line);
+  transition:opacity 0.6s ease;
+}
+
+/* ============ SECTION LABELS ============ */
+.section-label{
+  font-family:var(--caps);
+  font-size:11px;
+  letter-spacing:0.2em;
+  text-transform:uppercase;
+  color:var(--gold);
+  text-align:center;
+  margin:0 0 6px;
+}
+.section-title{
+  font-family:var(--serif);
+  font-weight:600;
+  font-size:clamp(26px,3.4vw,34px);
+  text-align:center;
+  margin:0 0 40px;
+  color:var(--cream);
+}
+section{margin-top:96px;}
+
+/* ============ OVERALL PANEL ============ */
+.overall-panel{
+  background:linear-gradient(160deg, var(--panel), var(--panel-2));
+  border:1px solid var(--line);
+  border-radius:24px;
+  padding:44px clamp(20px,5vw,56px);
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+}
+.overall-panel::before{
+  content:"";
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse 500px 260px at 50% 0%, rgba(201,164,92,0.10), transparent 70%);
+  pointer-events:none;
+}
+.overall-grid{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:28px;
+  position:relative;
+  z-index:1;
+}
+.overall-stat{text-align:center;}
+.overall-stat .num{
+  font-family:var(--mono);
+  font-size:clamp(20px,2.6vw,30px);
+  font-weight:600;
+  color:var(--gold-bright);
+  letter-spacing:-0.01em;
+}
+.overall-stat.big .num{font-size:clamp(30px,4.4vw,46px); color:var(--cream);}
+.overall-stat .lbl{
+  font-family:var(--caps);
+  font-size:10px;
+  letter-spacing:0.16em;
+  color:var(--muted);
+  margin-top:8px;
+  text-transform:uppercase;
+}
+.overall-bar-track{
+  margin:34px 0 6px;
+  height:10px; border-radius:20px;
+  background:rgba(255,255,255,0.05);
+  border:1px solid var(--line);
+  overflow:hidden;
+  position:relative; z-index:1;
+}
+.overall-bar-fill{
+  height:100%;
+  border-radius:20px;
+  background:linear-gradient(90deg, var(--gold-dim), var(--gold-bright));
+  box-shadow:0 0 18px rgba(232,199,126,0.45);
+  transition:width 1.1s cubic-bezier(.22,.9,.28,1);
+}
+.mission-scale-note{
+  text-align:center; font-family:var(--caps); font-size:10px; letter-spacing:0.12em;
+  color:var(--muted-2); margin-top:16px; position:relative; z-index:1;
+}
+
+/* ============ MINI PROGRESS VISUALIZATION ============ */
+.viz-list{display:flex; flex-direction:column; gap:12px; max-width:760px; margin:0 auto;}
+.viz-row{display:grid; grid-template-columns:150px 1fr 56px; align-items:center; gap:14px;}
+.viz-name{font-size:13.5px; color:var(--cream-dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.viz-track{height:7px; border-radius:20px; background:rgba(255,255,255,0.05); border:1px solid var(--line); overflow:hidden;}
+.viz-fill{height:100%; background:linear-gradient(90deg,var(--gold-dim),var(--gold)); border-radius:20px; transition:width 0.9s ease;}
+.viz-pct{font-family:var(--mono); font-size:12px; color:var(--muted); text-align:right;}
+
+/* ============ STATS BAND ============ */
+.stats-band{
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:1px; background:var(--line);
+  border:1px solid var(--line); border-radius:var(--radius); overflow:hidden;
+}
+.stat-cell{background:var(--panel); padding:26px 18px; text-align:center;}
+.stat-cell .num{font-family:var(--mono); font-size:19px; color:var(--gold-bright); font-weight:600;}
+.stat-cell .lbl{font-family:var(--caps); font-size:9.5px; letter-spacing:0.13em; color:var(--muted); margin-top:8px; text-transform:uppercase;}
+.stat-cell .sub{font-size:12px; color:var(--cream-dim); margin-top:4px;}
+
+/* ============ CONTROLS ============ */
+.controls{
+  display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between;
+  margin-bottom:28px;
+}
+.search-box{
+  flex:1; min-width:200px;
+  position:relative;
+}
+.search-box input{
+  width:100%; background:var(--panel); border:1px solid var(--line); border-radius:100px;
+  padding:11px 18px 11px 38px; color:var(--cream); font-size:14px;
+}
+.search-box::before{
+  content:"⚲"; position:absolute; left:15px; top:50%; transform:translateY(-50%) rotate(45deg);
+  color:var(--muted); font-size:14px;
+}
+.filter-group{display:flex; gap:8px; flex-wrap:wrap;}
+.chip{
+  background:var(--panel); border:1px solid var(--line); color:var(--muted);
+  border-radius:100px; padding:9px 16px; font-size:12.5px; font-family:var(--caps); letter-spacing:0.04em;
+  transition:all 0.2s ease;
+}
+.chip.active{background:rgba(201,164,92,0.14); border-color:var(--line-strong); color:var(--gold-bright);}
+.sort-select{
+  background:var(--panel); border:1px solid var(--line); color:var(--cream-dim);
+  border-radius:100px; padding:9px 16px; font-size:12.5px;
+}
+
+/* ============ MISSION CARDS ============ */
+.card-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:20px;}
+.card{
+  background:linear-gradient(160deg, var(--panel), var(--panel-2));
+  border:1px solid var(--line); border-radius:var(--radius);
+  padding:24px; position:relative; overflow:hidden;
+  transition:transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  cursor:pointer;
+}
+.card:hover{transform:translateY(-3px); border-color:var(--line-strong); box-shadow:var(--shadow);}
+.card.complete{border-color:rgba(111,169,139,0.4); background:linear-gradient(160deg,#101F1A,#0F1729);}
+.card-top{display:flex; justify-content:space-between; align-items:flex-start; gap:10px;}
+.card-name{font-family:var(--serif); font-weight:600; font-size:21px; color:var(--cream);}
+.card-arabic{font-size:14px; color:var(--gold-dim); direction:rtl; margin-top:2px;}
+.card-subtitle{font-size:12px; color:var(--muted); margin-top:3px; font-style:italic;}
+.badge-complete{
+  font-family:var(--caps); font-size:9.5px; letter-spacing:0.1em; color:var(--emerald);
+  border:1px solid rgba(111,169,139,0.4); border-radius:100px; padding:4px 10px; white-space:nowrap;
+}
+.card-count{font-family:var(--mono); font-size:24px; color:var(--gold-bright); margin-top:16px; font-weight:600;}
+.card-count .of{color:var(--muted-2); font-size:15px; font-weight:400;}
+.card-bar-track{height:8px; border-radius:20px; background:rgba(255,255,255,0.05); border:1px solid var(--line); overflow:hidden; margin-top:12px;}
+.card-bar-fill{height:100%; border-radius:20px; background:linear-gradient(90deg,var(--gold-dim),var(--gold-bright)); transition:width 0.8s ease;}
+.card.complete .card-bar-fill{background:linear-gradient(90deg,#3E7A5C,var(--emerald));}
+.card-meta{display:flex; justify-content:space-between; margin-top:9px; font-family:var(--caps); font-size:10px; letter-spacing:0.06em; color:var(--muted);}
+.card-meta .pct{color:var(--gold);}
+.card-beyond{margin-top:9px; font-size:11.5px; color:var(--emerald); font-family:var(--caps); letter-spacing:0.05em;}
+.card-update{
+  margin-top:16px; display:flex; gap:8px; align-items:center;
+}
+.card-update label{font-family:var(--caps); font-size:9.5px; letter-spacing:0.12em; color:var(--muted-2);}
+.card-update-row{display:flex; gap:8px; margin-top:6px;}
+.card-update-row input{
+  flex:1; background:var(--bg-1); border:1px solid var(--line); border-radius:var(--radius-sm);
+  padding:9px 12px; color:var(--cream); font-family:var(--mono); font-size:13.5px; min-width:0;
+}
+.card-update-row button{
+  background:rgba(201,164,92,0.14); border:1px solid var(--line-strong); color:var(--gold-bright);
+  border-radius:var(--radius-sm); padding:9px 14px; font-size:12px; font-family:var(--caps); letter-spacing:0.06em;
+  white-space:nowrap;
+}
+.card-update-row button:hover{background:rgba(201,164,92,0.24);}
+.card-reset{
+  margin-top:10px; background:none; border:none; color:var(--muted-2); font-size:11px;
+  text-decoration:underline; text-underline-offset:3px; padding:0;
+}
+.card-reset:hover{color:var(--danger);}
+
+/* click hint */
+.card-hint{margin-top:14px; font-size:11px; color:var(--muted-2); text-align:right;}
+
+/* ============ MOUNTAIN ============ */
+.mountain-section{position:relative;}
+.mountain-frame{
+  position:relative;
+  border-radius:28px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  background:
+    radial-gradient(ellipse 700px 300px at 50% 0%, rgba(201,164,92,0.10), transparent 60%),
+    linear-gradient(180deg, #050810 0%, #0A1120 55%, #0D1729 100%);
+  box-shadow:var(--shadow);
+}
+.mountain-svg{display:block; width:100%; height:auto;}
+.you-are-here{
+  position:absolute; transform:translate(-50%,-100%);
+  text-align:center; pointer-events:none;
+  transition:top 1s cubic-bezier(.22,.9,.28,1), left 1s cubic-bezier(.22,.9,.28,1);
+}
+.pin-dot{
+  width:12px; height:12px; border-radius:50%; margin:0 auto;
+  background:var(--gold-bright);
+  box-shadow:0 0 0 4px rgba(232,199,126,0.18), 0 0 22px rgba(232,199,126,0.75);
+  animation:pulse 2.2s ease-in-out infinite;
+}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(232,199,126,0.18),0 0 14px rgba(232,199,126,0.55);} 50%{box-shadow:0 0 0 8px rgba(232,199,126,0.08),0 0 26px rgba(232,199,126,0.9);}}
+.pin-label{
+  font-family:var(--caps); font-size:10px; letter-spacing:0.12em; color:var(--gold-bright);
+  margin-top:8px; white-space:nowrap;
+  text-shadow:0 0 10px rgba(0,0,0,0.8);
+}
+.pin-pct{font-family:var(--mono); font-size:14px; color:var(--cream); margin-top:2px; text-shadow:0 0 10px rgba(0,0,0,0.8);}
+.checkpoint{position:absolute; transform:translate(-50%,-50%); text-align:center;}
+.checkpoint .dot{width:6px; height:6px; border-radius:50%; background:var(--gold-dim); margin:0 auto; border:1px solid var(--gold);}
+.checkpoint .cp-label{font-family:var(--mono); font-size:9.5px; color:var(--muted); margin-top:5px; white-space:nowrap;}
+.summit-label{position:absolute; text-align:center; transform:translate(-50%,-100%); pointer-events:none;}
+.summit-title{font-family:var(--caps); font-size:11px; letter-spacing:0.18em; color:var(--gold-bright);}
+.summit-num{font-family:var(--mono); font-size:15px; color:var(--cream); margin-top:2px;}
+.base-label{position:absolute; bottom:14px; left:50%; transform:translateX(-50%); font-family:var(--caps); font-size:10px; letter-spacing:0.16em; color:var(--muted-2);}
+.summit-dedication{
+  text-align:center; padding:26px 24px 34px; font-family:var(--serif); font-style:italic;
+  font-size:15px; color:var(--cream-dim); max-width:520px; margin:0 auto; position:relative; z-index:1;
+}
+
+/* ============ FOOTER ACTIONS ============ */
+.data-actions{
+  display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:80px;
+}
+.ghost-btn{
+  background:var(--panel); border:1px solid var(--line); color:var(--cream-dim);
+  padding:12px 22px; border-radius:100px; font-family:var(--caps); font-size:11px; letter-spacing:0.1em;
+}
+.ghost-btn:hover{border-color:var(--line-strong); color:var(--gold-bright);}
+.ghost-btn.danger:hover{border-color:var(--danger); color:var(--danger);}
+footer.appfoot{text-align:center; margin-top:40px; font-size:12px; color:var(--muted-2);}
+
+/* ============ MODAL (mission detail) ============ */
+.modal-overlay{
+  position:fixed; inset:0; background:rgba(4,6,12,0.82); backdrop-filter:blur(6px);
+  display:none; align-items:flex-start; justify-content:center; z-index:100;
+  padding:40px 16px; overflow-y:auto;
+}
+.modal-overlay.open{display:flex;}
+.modal{
+  background:linear-gradient(160deg, var(--panel), var(--panel-2));
+  border:1px solid var(--line-strong); border-radius:24px; max-width:760px; width:100%;
+  padding:36px clamp(18px,4vw,44px) 30px; position:relative; box-shadow:var(--shadow);
+}
+.modal-close{
+  position:absolute; top:20px; right:22px; background:none; border:none; color:var(--muted);
+  font-size:22px; line-height:1;
+}
+.modal-close:hover{color:var(--gold-bright);}
+.modal-head{text-align:center; margin-bottom:20px;}
+.modal-name{font-family:var(--serif); font-weight:600; font-size:30px; color:var(--cream);}
+.modal-count{font-family:var(--mono); font-size:20px; color:var(--gold-bright); margin-top:8px;}
+.modal-pct{font-family:var(--caps); font-size:12px; letter-spacing:0.1em; color:var(--gold); margin-top:6px;}
+
+/* ============ TOAST (milestone) ============ */
+.toast{
+  position:fixed; bottom:26px; left:50%; transform:translateX(-50%) translateY(20px);
+  background:linear-gradient(160deg, var(--panel-2), var(--panel));
+  border:1px solid var(--line-strong); border-radius:16px; padding:18px 26px; max-width:380px;
+  text-align:center; box-shadow:var(--shadow); z-index:200; opacity:0; pointer-events:none;
+  transition:all 0.5s cubic-bezier(.22,.9,.28,1);
+}
+.toast.show{opacity:1; transform:translateX(-50%) translateY(0); pointer-events:auto;}
+.toast-title{font-family:var(--caps); font-size:13px; letter-spacing:0.1em; color:var(--gold-bright);}
+.toast-body{font-family:var(--serif); font-style:italic; font-size:14.5px; color:var(--cream-dim); margin-top:6px;}
+
+/* responsive */
+@media (max-width:720px){
+  .overall-grid{grid-template-columns:repeat(2,1fr);}
+  .viz-row{grid-template-columns:100px 1fr 40px;}
+  header.hero{padding:52px 16px 30px;}
+  section{margin-top:64px;}
+}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+
+<div class="wrap">
+
+  <header class="hero">
+    <div class="crescent"></div>
+    <div class="eyebrow">A Cumulative Journey of Remembrance</div>
+    <h1 class="title">My 1 Billion Journey</h1>
+    <p class="subtitle">One recitation at a time. One step closer.</p>
+    <div class="cumulative-note">CUMULATIVE JOURNEY — NOT A DAILY COUNT · update your total whenever you make progress</div>
+  </header>
+
+  <div class="reminder" id="reminder"></div>
+
+  <!-- OVERALL -->
+  <section id="overall">
+    <div class="overall-panel">
+      <div class="overall-grid">
+        <div class="overall-stat big">
+          <div class="num" id="stat-total-recited">0</div>
+          <div class="lbl">Total Recited</div>
+        </div>
+        <div class="overall-stat">
+          <div class="num" id="stat-total-mission">15,000,000,000</div>
+          <div class="lbl">Total Mission</div>
+        </div>
+        <div class="overall-stat">
+          <div class="num" id="stat-overall-pct">0%</div>
+          <div class="lbl">Overall Progress</div>
+        </div>
+        <div class="overall-stat">
+          <div class="num" id="stat-remaining">15,000,000,000</div>
+          <div class="lbl">Remaining</div>
+        </div>
+      </div>
+      <div class="overall-bar-track"><div class="overall-bar-fill" id="overall-bar" style="width:0%"></div></div>
+      <div class="mission-scale-note">15 missions × 1,000,000,000 recitations = 15,000,000,000 total</div>
+    </div>
+  </section>
+
+  <!-- VIZ -->
+  <section id="viz">
+    <div class="section-label">At a Glance</div>
+    <div class="section-title">Fifteen Missions</div>
+    <div class="viz-list" id="viz-list"></div>
+  </section>
+
+  <!-- STATS -->
+  <section id="stats">
+    <div class="section-label">Reflection</div>
+    <div class="section-title">Journey Statistics</div>
+    <div class="stats-band" id="stats-band"></div>
+  </section>
+
+  <!-- CARDS -->
+  <section id="missions">
+    <div class="section-label">Individual Paths</div>
+    <div class="section-title">Every Mission, Every Total</div>
+    <div class="controls">
+      <div class="search-box"><input type="text" id="search" placeholder="Search a dhikr or dua…"></div>
+      <div class="filter-group" id="filters">
+        <button class="chip active" data-filter="all">All</button>
+        <button class="chip" data-filter="progress">In Progress</button>
+        <button class="chip" data-filter="nearly">Nearly Complete</button>
+        <button class="chip" data-filter="complete">Completed</button>
+      </div>
+      <select class="sort-select" id="sort">
+        <option value="default">Sort: Default order</option>
+        <option value="highest">Highest progress</option>
+        <option value="lowest">Lowest progress</option>
+        <option value="az">Alphabetical</option>
+        <option value="closest">Closest to completion</option>
+        <option value="recent">Recently updated</option>
+      </select>
+    </div>
+    <div class="card-grid" id="card-grid"></div>
+  </section>
+
+  <!-- MOUNTAIN -->
+  <section class="mountain-section" id="mountain-section">
+    <div class="section-label">The Ascent</div>
+    <div class="section-title">My Total Journey</div>
+    <div class="mountain-frame" id="mountain-frame"></div>
+    <p class="summit-dedication">May Allah accept every recitation, every sincere intention, and every moment spent remembering Him.</p>
+  </section>
+
+  <div class="data-actions">
+    <button class="ghost-btn" id="btn-export">Export Data</button>
+    <button class="ghost-btn" id="btn-import">Import Data</button>
+    <input type="file" id="file-import" accept="application/json" style="display:none">
+  </div>
+
+  <footer class="appfoot">Kept privately in this browser · nothing leaves your device</footer>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <button class="modal-close" id="modal-close" aria-label="Close">✕</button>
+    <div class="modal-head">
+      <div class="section-label" id="modal-eyebrow" style="margin-bottom:4px;">Individual Mission</div>
+      <div class="modal-name" id="modal-name">—</div>
+      <div class="modal-count" id="modal-count">0 / 1,000,000,000</div>
+      <div class="modal-pct" id="modal-pct">0% COMPLETE</div>
+    </div>
+    <div class="mountain-frame" id="modal-mountain-frame" style="margin-top:8px;"></div>
+    <div class="card-update-row" style="margin-top:22px;">
+      <input type="text" id="modal-input" placeholder="Enter new total, e.g. 125450000" inputmode="numeric">
+      <button id="modal-save">Update Total</button>
+    </div>
+    <button class="card-reset" id="modal-reset">Reset this mission…</button>
+  </div>
+</div>
+
+<div class="toast" id="toast">
+  <div class="toast-title" id="toast-title">10% Complete</div>
+  <div class="toast-body" id="toast-body">You're 100,000,000 recitations into this journey.</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ============================================================
+   DATA
+============================================================ */
+const MISSIONS = [
+  {id:'istighfar',      name:'Istighfar',                        arabic:'الاستغفار',              subtitle:'Seeking forgiveness'},
+  {id:'salawat',         name:'Salawat',                          arabic:'الصلاة على النبي ﷺ',     subtitle:'Blessings upon the Prophet ﷺ'},
+  {id:'dua-yunus',       name:'Dua-e-Yunus',                      arabic:'',                        subtitle:'The prayer of Prophet Yunus (AS)'},
+  {id:'dua-musa',        name:'Dua-e-Musa',                       arabic:'',                        subtitle:'The prayer of Prophet Musa (AS)'},
+  {id:'dua-zakaria',     name:'Dua of Zakaria (AS)',              arabic:'',                        subtitle:'A prayer for righteous offspring'},
+  {id:'dua-ibrahim',     name:'Dua of Ibrahim (AS)',              arabic:'',                        subtitle:"Ibrahim's supplication"},
+  {id:'durood-ibrahim',  name:'Durood-e-Ibrahim',                 arabic:'',                        subtitle:'The blessing recited within prayer'},
+  {id:'al-fatihah',      name:'Surah Al-Fatihah',                 arabic:'الفاتحة',                subtitle:'The Opening'},
+  {id:'dua-parents',     name:'Dua for Parents',                  arabic:'',                        subtitle:'Mercy upon those who raised me'},
+  {id:'dua-hajj',        name:'Dua for Hajj',                     arabic:'',                        subtitle:'A prayer for pilgrimage'},
+  {id:'dua-helpless',    name:'Dua when Helpless',                arabic:'',                        subtitle:'For moments of hardship'},
+  {id:'dua-marriage',    name:'Dua for a Successful Marriage',    arabic:'',                        subtitle:'For a blessed union'},
+  {id:'dua-prophet',     name:'Dua of the Prophet ﷺ',              arabic:'',                        subtitle:'A supplication of the Messenger ﷺ'},
+  {id:'dua-jannah',      name:'Dua for Jannah',                   arabic:'',                        subtitle:'Seeking Paradise'},
+  {id:'dua-doors',       name:'Dua for Opening Doors',            arabic:'',                        subtitle:'For ease and openings'},
+];
+const GOAL_EACH = 1000000000;
+const OVERALL_GOAL = MISSIONS.length * GOAL_EACH;
+const MILESTONES = [1,5,10,25,50,75,90,99,100];
+const STORAGE_KEY = 'billionJourney_v1';
+
+const REMINDERS = [
+  "Every journey begins with a single step.",
+  "Keep going. Allah sees your effort.",
+  "One recitation at a time.",
+  "Your sincere intention matters.",
+  "Do not underestimate small deeds done consistently.",
+  "The path is long, but you are already walking it.",
+  "Small, steady steps carry you further than sudden leaps."
+];
+
+/* ============================================================
+   STATE
+============================================================ */
+function defaultState(){
+  const counts = {}, meta = {};
+  MISSIONS.forEach(m=>{ counts[m.id]=0; meta[m.id]={milestonesSeen:[], updatedAt:0}; });
+  return {counts, meta};
+}
+let state = loadState();
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(!raw) return defaultState();
+    const parsed = JSON.parse(raw);
+    const base = defaultState();
+    MISSIONS.forEach(m=>{
+      if(parsed.counts && typeof parsed.counts[m.id]==='number' && parsed.counts[m.id]>=0){
+        base.counts[m.id]=parsed.counts[m.id];
+      }
+      if(parsed.meta && parsed.meta[m.id]){
+        base.meta[m.id] = Object.assign(base.meta[m.id], parsed.meta[m.id]);
+      }
+    });
+    return base;
+  }catch(e){ return defaultState(); }
+}
+function saveState(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+/* ============================================================
+   HELPERS
+============================================================ */
+const fmt = n => Math.round(n).toLocaleString('en-US');
+function parseInput(raw){
+  const digits = String(raw).replace(/[^\d]/g,'');
+  if(digits==='') return null;
+  const n = parseInt(digits,10);
+  return isNaN(n) ? null : n;
+}
+function pctOf(current, goal){ return goal>0 ? (current/goal)*100 : 0; }
+function clamp(n,a,b){ return Math.max(a,Math.min(b,n)); }
+
+function totalRecited(){
+  return MISSIONS.reduce((s,m)=> s+state.counts[m.id], 0);
+}
+
+/* point along a polyline at fraction f (0..1) */
+function pointOnPolyline(points, f){
+  f = clamp(f,0,1);
+  let segLen=[], total=0;
+  for(let i=0;i<points.length-1;i++){
+    const dx=points[i+1][0]-points[i][0], dy=points[i+1][1]-points[i][1];
+    const l=Math.sqrt(dx*dx+dy*dy);
+    segLen.push(l); total+=l;
+  }
+  const target = f*total;
+  let acc=0;
+  for(let i=0;i<segLen.length;i++){
+    if(acc+segLen[i] >= target || i===segLen.length-1){
+      const segF = segLen[i]===0 ? 0 : clamp((target-acc)/segLen[i],0,1);
+      return [
+        points[i][0] + (points[i+1][0]-points[i][0])*segF,
+        points[i][1] + (points[i+1][1]-points[i][1])*segF
+      ];
+    }
+    acc += segLen[i];
+  }
+  return points[points.length-1];
+}
+
+/* ============================================================
+   MOUNTAIN RENDERING
+============================================================ */
+const MAIN_W = 400, MAIN_H = 1000;
+const MODAL_W = 400, MODAL_H = 620;
+
+const MAIN_PATH = [[200,955],[105,845],[295,730],[115,615],[290,500],[120,390],[275,285],[155,190],[200,95]];
+const MODAL_PATH = [[200,590],[115,505],[290,420],[120,335],[280,250],[150,165],[200,95]];
+
+function seededPoints(n, w, h, seed){
+  // deterministic pseudo-random scatter for stars/clouds
+  let s = seed;
+  const rnd = ()=>{ s = (s*9301+49297)%233280; return s/233280; };
+  const out=[];
+  for(let i=0;i<n;i++) out.push([rnd()*w, rnd()*h*0.72]);
+  return out;
+}
+const MAIN_STARS = seededPoints(46, MAIN_W, MAIN_H, 17);
+const MODAL_STARS = seededPoints(28, MODAL_W, MODAL_H, 41);
+
+function ridgePolygon(w,h,apexX,apexY){
+  return `-10,${h} 40,${h*0.74} 95,${h*0.60} ${apexX-70},${h*0.42} ${apexX-25},${apexY+ (h*0.06)} ${apexX},${apexY} ${apexX+25},${apexY+(h*0.06)} ${apexX+70},${h*0.42} ${w-95},${h*0.60} ${w-40},${h*0.74} ${w+10},${h} -10,${h}`;
+}
+function backRidgePolygon(w,h){
+  return `-10,${h*0.62} 70,${h*0.40} 150,${h*0.50} 230,${h*0.30} 310,${h*0.46} ${w+10},${h*0.36} ${w+10},${h*0.72} -10,${h*0.72}`;
+}
+function frontRidgePolygon(w,h){
+  return `-10,${h} 60,${h*0.90} 160,${h*0.94} 230,${h*0.86} 320,${h*0.93} ${w+10},${h*0.88} ${w+10},${h} -10,${h}`;
+}
+
+function buildMountainSVG(opts){
+  const {w,h,path,stars,fraction,checkpoints,summitLabelTop,summitLabelBottom,baseLabel,small} = opts;
+  const apex = path[path.length-1];
+  const d = 'M ' + path.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' L ');
+
+  let svg = `<svg class="mountain-svg" viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">`;
+  svg += `<defs>
+    <radialGradient id="moonglow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F3E3B4" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#F3E3B4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="summitGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E8C77E" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#E8C77E" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ridgeFront" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#16233D"/>
+      <stop offset="100%" stop-color="#0A1120"/>
+    </linearGradient>
+  </defs>`;
+
+  // stars
+  stars.forEach((s,i)=>{
+    const r = (i%5===0)?1.6:1;
+    const op = 0.25 + (i%4)*0.15;
+    svg += `<circle cx="${s[0].toFixed(1)}" cy="${s[1].toFixed(1)}" r="${r}" fill="#E8C77E" opacity="${op.toFixed(2)}"/>`;
+  });
+
+  // moon
+  const moonX = w*0.78, moonY = h*0.10;
+  svg += `<circle cx="${moonX}" cy="${moonY}" r="${w*0.14}" fill="url(#moonglow)"/>`;
+  svg += `<circle cx="${moonX}" cy="${moonY}" r="${w*0.038}" fill="#F1E9D8" opacity="0.92"/>`;
+  svg += `<circle cx="${moonX+w*0.014}" cy="${moonY-w*0.010}" r="${w*0.031}" fill="${'#0A1120'}" opacity="0.9"/>`;
+
+  // clouds
+  svg += `<ellipse cx="${w*0.20}" cy="${h*0.20}" rx="${w*0.13}" ry="${h*0.014}" fill="#F1E9D8" opacity="0.06"/>`;
+  svg += `<ellipse cx="${w*0.60}" cy="${h*0.30}" rx="${w*0.10}" ry="${h*0.011}" fill="#F1E9D8" opacity="0.05"/>`;
+
+  // ridges (back to front)
+  svg += `<polygon points="${backRidgePolygon(w,h)}" fill="#101A2E" opacity="0.75"/>`;
+  svg += `<polygon points="${ridgePolygon(w,h,apex[0],apex[1])}" fill="#0E1729" stroke="rgba(201,164,92,0.18)" stroke-width="1"/>`;
+  svg += `<polygon points="${frontRidgePolygon(w,h)}" fill="url(#ridgeFront)"/>`;
+
+  // summit glow
+  svg += `<circle cx="${apex[0]}" cy="${apex[1]}" r="${w*0.20}" fill="url(#summitGlow)"/>`;
+
+  // winding path
+  svg += `<path d="${d}" fill="none" stroke="rgba(201,164,92,0.5)" stroke-width="2" stroke-dasharray="2 9" stroke-linecap="round"/>`;
+
+  svg += `</svg>`;
+
+  // overlay HTML (checkpoints + pin + summit + base labels), percentage-positioned to match viewBox
+  let overlay = '';
+  checkpoints.forEach(cp=>{
+    const [x,y] = pointOnPolyline(path, cp.pct/100);
+    const left = (x/w*100).toFixed(2), top = (y/h*100).toFixed(2);
+    overlay += `<div class="checkpoint" style="left:${left}%; top:${top}%;">
+      <div class="dot"></div>
+      <div class="cp-label">${cp.label}</div>
+    </div>`;
+  });
+
+  const [px,py] = pointOnPolyline(path, fraction);
+  overlay += `<div class="you-are-here" style="left:${(px/w*100).toFixed(2)}%; top:${(py/h*100).toFixed(2)}%;">
+    <div class="pin-dot"></div>
+    <div class="pin-label">📍 YOU ARE HERE</div>
+    <div class="pin-pct">${(fraction*100).toFixed(fraction*100<1?2:1)}%</div>
+  </div>`;
+
+  overlay += `<div class="summit-label" style="left:${(apex[0]/w*100).toFixed(2)}%; top:${(apex[1]/h*100).toFixed(2)}%;">
+    <div class="summit-title">🏔️ ${summitLabelTop}</div>
+    <div class="summit-num">${summitLabelBottom}</div>
+  </div>`;
+
+  overlay += `<div class="base-label">${baseLabel}</div>`;
+
+  return `<div style="position:relative;">${svg}${overlay}</div>`;
+}
+
+function renderMainMountain(){
+  const total = totalRecited();
+  const fraction = clamp(total / OVERALL_GOAL, 0, 1);
+  const checkpoints = MILESTONES.map(pct=>({
+    pct, label: fmt(OVERALL_GOAL*pct/100)
+  }));
+  document.getElementById('mountain-frame').innerHTML = buildMountainSVG({
+    w:MAIN_W, h:MAIN_H, path:MAIN_PATH, stars:MAIN_STARS,
+    fraction, checkpoints,
+    summitLabelTop:'THE SUMMIT', summitLabelBottom: fmt(OVERALL_GOAL),
+    baseLabel:'BEGINNING', small:false
+  });
+}
+
+function renderModalMountain(missionId){
+  const current = state.counts[missionId];
+  const fraction = clamp(current/GOAL_EACH, 0, 1);
+  const cps = [0,10,25,50,75,90,99,100];
+  const checkpoints = cps.map(pct=>({
+    pct, label: pct===0 ? 'START' : fmt(GOAL_EACH*pct/100)
+  }));
+  document.getElementById('modal-mountain-frame').innerHTML = buildMountainSVG({
+    w:MODAL_W, h:MODAL_H, path:MODAL_PATH, stars:MODAL_STARS,
+    fraction, checkpoints,
+    summitLabelTop:'1 BILLION', summitLabelBottom: fmt(GOAL_EACH),
+    baseLabel:'START', small:true
+  });
+}
+
+/* ============================================================
+   RENDER: OVERALL PANEL
+============================================================ */
+function renderOverall(){
+  const total = totalRecited();
+  const pct = pctOf(total, OVERALL_GOAL);
+  document.getElementById('stat-total-recited').textContent = fmt(total);
+  document.getElementById('stat-total-mission').textContent = fmt(OVERALL_GOAL);
+  document.getElementById('stat-overall-pct').textContent = pct.toFixed(2)+'%';
+  document.getElementById('stat-remaining').textContent = fmt(Math.max(0, OVERALL_GOAL-total));
+  document.getElementById('overall-bar').style.width = clamp(pct,0,100)+'%';
+}
+
+/* ============================================================
+   RENDER: VIZ LIST
+============================================================ */
+function renderViz(){
+  const list = document.getElementById('viz-list');
+  list.innerHTML = MISSIONS.map(m=>{
+    const pct = pctOf(state.counts[m.id], GOAL_EACH);
+    return `<div class="viz-row">
+      <div class="viz-name">${m.name}</div>
+      <div class="viz-track"><div class="viz-fill" style="width:${clamp(pct,0,100)}%"></div></div>
+      <div class="viz-pct">${pct.toFixed(1)}%</div>
+    </div>`;
+  }).join('');
+}
+
+/* ============================================================
+   RENDER: STATS BAND
+============================================================ */
+function renderStats(){
+  const total = totalRecited();
+  const remaining = Math.max(0, OVERALL_GOAL-total);
+  const overallPct = pctOf(total, OVERALL_GOAL);
+  const completed = MISSIONS.filter(m=>state.counts[m.id]>=GOAL_EACH).length;
+  let closest = null, mostProgress = null;
+  MISSIONS.forEach(m=>{
+    const remainM = GOAL_EACH - state.counts[m.id];
+    if(remainM>0 && (closest===null || remainM < (GOAL_EACH-state.counts[closest.id]))) closest = m;
+    if(mostProgress===null || state.counts[m.id] > state.counts[mostProgress.id]) mostProgress = m;
+  });
+  const cells = [
+    {num:fmt(total), lbl:'Total Recited'},
+    {num:fmt(remaining), lbl:'Remaining'},
+    {num:overallPct.toFixed(2)+'%', lbl:'Overall'},
+    {num:completed+' / '+MISSIONS.length, lbl:'Missions Completed'},
+    {num: closest? closest.name : '—', lbl:'Closest to 1 Billion'},
+    {num: mostProgress? mostProgress.name : '—', lbl:'Most Progress'},
+    {num: String(MISSIONS.length), lbl:'Total Missions'},
+  ];
+  document.getElementById('stats-band').innerHTML = cells.map(c=>`
+    <div class="stat-cell"><div class="num">${c.num}</div><div class="lbl">${c.lbl}</div></div>
+  `).join('');
+}
+
+/* ============================================================
+   RENDER: CARDS
+============================================================ */
+let currentFilter = 'all';
+let currentSort = 'default';
+let currentSearch = '';
+
+function filteredSortedMissions(){
+  let arr = MISSIONS.slice();
+  if(currentSearch.trim()){
+    const q = currentSearch.trim().toLowerCase();
+    arr = arr.filter(m=> m.name.toLowerCase().includes(q));
+  }
+  arr = arr.filter(m=>{
+    const pct = pctOf(state.counts[m.id], GOAL_EACH);
+    if(currentFilter==='all') return true;
+    if(currentFilter==='complete') return pct>=100;
+    if(currentFilter==='nearly') return pct>=90 && pct<100;
+    if(currentFilter==='progress') return pct>0 && pct<90;
+    return true;
+  });
+  const pct = m => pctOf(state.counts[m.id], GOAL_EACH);
+  if(currentSort==='highest') arr.sort((a,b)=>pct(b)-pct(a));
+  else if(currentSort==='lowest') arr.sort((a,b)=>pct(a)-pct(b));
+  else if(currentSort==='az') arr.sort((a,b)=>a.name.localeCompare(b.name));
+  else if(currentSort==='closest') arr.sort((a,b)=>(GOAL_EACH-state.counts[a.id])-(GOAL_EACH-state.counts[b.id]));
+  else if(currentSort==='recent') arr.sort((a,b)=>(state.meta[b.id].updatedAt||0)-(state.meta[a.id].updatedAt||0));
+  return arr;
+}
+
+function renderCards(){
+  const grid = document.getElementById('card-grid');
+  const arr = filteredSortedMissions();
+  if(arr.length===0){
+    grid.innerHTML = `<div style="grid-column:1/-1; text-align:center; color:var(--muted); font-family:var(--serif); font-style:italic; padding:40px 0;">No mission matches your search.</div>`;
+    return;
+  }
+  grid.innerHTML = arr.map(m=>{
+    const current = state.counts[m.id];
+    const pct = pctOf(current, GOAL_EACH);
+    const complete = current>=GOAL_EACH;
+    const remaining = Math.max(0, GOAL_EACH-current);
+    const beyond = current>GOAL_EACH ? current-GOAL_EACH : 0;
+    return `<div class="card ${complete?'complete':''}" data-id="${m.id}">
+      <div class="card-top">
+        <div>
+          <div class="card-name">${m.name}</div>
+          ${m.arabic ? `<div class="card-arabic">${m.arabic}</div>` : ''}
+          <div class="card-subtitle">${m.subtitle}</div>
+        </div>
+        ${complete ? `<div class="badge-complete">✓ COMPLETE</div>` : ''}
+      </div>
+      <div class="card-count">${fmt(current)} <span class="of">/ ${fmt(GOAL_EACH)}</span></div>
+      <div class="card-bar-track"><div class="card-bar-fill" style="width:${clamp(pct,0,100)}%"></div></div>
+      <div class="card-meta">
+        <span class="pct">${pct.toFixed(2)}% COMPLETE</span>
+        <span>${fmt(remaining)} REMAINING</span>
+      </div>
+      ${beyond>0 ? `<div class="card-beyond">1 BILLION GOAL ACHIEVED · ${fmt(beyond)} BEYOND THE GOAL</div>` : ''}
+      <div class="card-update">
+        <label>UPDATE TOTAL</label>
+        <div class="card-update-row">
+          <input type="text" inputmode="numeric" placeholder="e.g. 125450000" data-input="${m.id}">
+          <button data-save="${m.id}">Save</button>
+        </div>
+      </div>
+      <button class="card-reset" data-reset="${m.id}">Reset this mission…</button>
+      <div class="card-hint">Tap card to view mountain →</div>
+    </div>`;
+  }).join('');
+
+  // wire events (delegated where possible)
+  grid.querySelectorAll('[data-save]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      const id = btn.getAttribute('data-save');
+      const input = grid.querySelector(`[data-input="${id}"]`);
+      applyUpdate(id, input.value);
+      input.value='';
+    });
+  });
+  grid.querySelectorAll('[data-input]').forEach(inp=>{
+    inp.addEventListener('click', e=>e.stopPropagation());
+    inp.addEventListener('keydown', e=>{
+      if(e.key==='Enter'){
+        e.preventDefault();
+        applyUpdate(inp.getAttribute('data-input'), inp.value);
+        inp.value='';
+      }
+    });
+  });
+  grid.querySelectorAll('[data-reset]').forEach(btn=>{
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      const id = btn.getAttribute('data-reset');
+      const mission = MISSIONS.find(x=>x.id===id);
+      if(confirm(`Are you sure you want to reset "${mission.name}"? This will set its total back to 0 and cannot be undone.`)){
+        state.counts[id]=0;
+        state.meta[id].milestonesSeen=[];
+        state.meta[id].updatedAt=Date.now();
+        saveState();
+        renderAll();
+      }
+    });
+  });
+  grid.querySelectorAll('.card').forEach(card=>{
+    card.addEventListener('click', ()=> openModal(card.getAttribute('data-id')));
+  });
+}
+
+/* ============================================================
+   UPDATE LOGIC + MILESTONES
+============================================================ */
+function applyUpdate(id, rawValue){
+  const n = parseInput(rawValue);
+  if(n===null){
+    alert('Please enter a valid number, e.g. 125450000');
+    return;
+  }
+  const before = state.counts[id];
+  const pctBefore = pctOf(before, GOAL_EACH);
+  state.counts[id] = n;
+  state.meta[id].updatedAt = Date.now();
+
+  const pctAfter = pctOf(n, GOAL_EACH);
+  const seen = state.meta[id].milestonesSeen || [];
+  const crossed = MILESTONES.filter(ms => pctAfter>=ms && !seen.includes(ms));
+  if(crossed.length){
+    state.meta[id].milestonesSeen = seen.concat(crossed);
+    const top = crossed[crossed.length-1];
+    showMilestoneToast(id, top, n);
+  }
+  saveState();
+  renderAll();
+}
+
+function milestoneCopy(id, ms, current){
+  const mission = MISSIONS.find(m=>m.id===id);
+  const name = mission.name;
+  switch(ms){
+    case 1: return {title:`🌙 1% Complete — ${name}`, body:`Every journey begins with a single step.`};
+    case 5: return {title:`🌙 5% Complete — ${name}`, body:`Consistency is quietly taking root.`};
+    case 10: return {title:`🌙 10% Complete — ${name}`, body:`You're ${fmt(GOAL_EACH*0.10)} recitations into this journey.`};
+    case 25: return {title:`A Quarter of the Way — ${name}`, body:`${fmt(current)} / ${fmt(GOAL_EACH)}`};
+    case 50: return {title:`Halfway There — ${name}`, body:`${fmt(GOAL_EACH/2)} / ${fmt(GOAL_EACH)}`};
+    case 75: return {title:`Three Quarters Complete — ${name}`, body:`The summit is closer than the start.`};
+    case 90: return {title:`The Summit Is Near — ${name}`, body:`Keep climbing. You're almost there.`};
+    case 99: return {title:`So Close — ${name}`, body:`One final stretch remains.`};
+    case 100: return {title:`🏔️ 1 Billion Complete`, body:`${name} — may it be accepted from you.`};
+    default: return {title:name, body:''};
+  }
+}
+function showMilestoneToast(id, ms, current){
+  const {title, body} = milestoneCopy(id, ms, current);
+  const toast = document.getElementById('toast');
+  document.getElementById('toast-title').textContent = title;
+  document.getElementById('toast-body').textContent = body;
+  toast.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(()=> toast.classList.remove('show'), 5200);
+}
+
+/* ============================================================
+   MODAL
+============================================================ */
+let modalMissionId = null;
+function openModal(id){
+  modalMissionId = id;
+  const m = MISSIONS.find(x=>x.id===id);
+  const current = state.counts[id];
+  const pct = pctOf(current, GOAL_EACH);
+  document.getElementById('modal-eyebrow').textContent = 'Individual Mission';
+  document.getElementById('modal-name').textContent = m.name;
+  document.getElementById('modal-count').textContent = `${fmt(current)} / ${fmt(GOAL_EACH)}`;
+  document.getElementById('modal-pct').textContent = pct>=100 ? 'MISSION COMPLETE' : pct.toFixed(2)+'% COMPLETE';
+  document.getElementById('modal-input').value='';
+  renderModalMountain(id);
+  document.getElementById('modal-overlay').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('modal-overlay').classList.remove('open');
+  document.body.style.overflow='';
+  modalMissionId = null;
+}
+document.getElementById('modal-close').addEventListener('click', closeModal);
+document.getElementById('modal-overlay').addEventListener('click', e=>{
+  if(e.target.id==='modal-overlay') closeModal();
+});
+document.getElementById('modal-save').addEventListener('click', ()=>{
+  if(!modalMissionId) return;
+  const input = document.getElementById('modal-input');
+  applyUpdate(modalMissionId, input.value);
+  input.value='';
+  openModal(modalMissionId); // refresh modal in place
+});
+document.getElementById('modal-input').addEventListener('keydown', e=>{
+  if(e.key==='Enter'){ e.preventDefault(); document.getElementById('modal-save').click(); }
+});
+document.getElementById('modal-reset').addEventListener('click', ()=>{
+  if(!modalMissionId) return;
+  const m = MISSIONS.find(x=>x.id===modalMissionId);
+  if(confirm(`Are you sure you want to reset "${m.name}"? This will set its total back to 0 and cannot be undone.`)){
+    state.counts[modalMissionId]=0;
+    state.meta[modalMissionId].milestonesSeen=[];
+    state.meta[modalMissionId].updatedAt=Date.now();
+    saveState();
+    renderAll();
+    openModal(modalMissionId);
+  }
+});
+
+/* ============================================================
+   CONTROLS
+============================================================ */
+document.getElementById('search').addEventListener('input', e=>{
+  currentSearch = e.target.value;
+  renderCards();
+});
+document.getElementById('filters').addEventListener('click', e=>{
+  const btn = e.target.closest('.chip');
+  if(!btn) return;
+  document.querySelectorAll('#filters .chip').forEach(c=>c.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter = btn.getAttribute('data-filter');
+  renderCards();
+});
+document.getElementById('sort').addEventListener('change', e=>{
+  currentSort = e.target.value;
+  renderCards();
+});
+
+/* ============================================================
+   EXPORT / IMPORT
+============================================================ */
+document.getElementById('btn-export').addEventListener('click', ()=>{
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const date = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `billion-journey-backup-${date}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
+});
+document.getElementById('btn-import').addEventListener('click', ()=>{
+  document.getElementById('file-import').click();
+});
+document.getElementById('file-import').addEventListener('change', e=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = evt=>{
+    try{
+      const parsed = JSON.parse(evt.target.result);
+      if(!parsed.counts) throw new Error('invalid file');
+      if(confirm('Import this backup? This will overwrite your current totals.')){
+        const base = defaultState();
+        MISSIONS.forEach(m=>{
+          if(typeof parsed.counts[m.id]==='number' && parsed.counts[m.id]>=0) base.counts[m.id]=parsed.counts[m.id];
+          if(parsed.meta && parsed.meta[m.id]) base.meta[m.id]=Object.assign(base.meta[m.id], parsed.meta[m.id]);
+        });
+        state = base;
+        saveState();
+        renderAll();
+      }
+    }catch(err){
+      alert('This file could not be read as a valid backup.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+});
+
+/* ============================================================
+   REMINDER ROTATION
+============================================================ */
+function rotateReminder(){
+  const el = document.getElementById('reminder');
+  const line = REMINDERS[Math.floor(Math.random()*REMINDERS.length)];
+  el.style.opacity=0;
+  setTimeout(()=>{ el.textContent = '“'+line+'”'; el.style.opacity=1; }, 350);
+}
+
+/* ============================================================
+   STARFIELD (ambient background)
+============================================================ */
+function buildStarfield(){
+  const el = document.getElementById('stars');
+  let html='';
+  for(let i=0;i<70;i++){
+    const top = Math.random()*100, left = Math.random()*100;
+    const delay = (Math.random()*4).toFixed(2);
+    const size = Math.random()<0.15 ? 2 : 1;
+    html += `<div class="star" style="top:${top}%; left:${left}%; animation-delay:${delay}s; width:${size}px; height:${size}px;"></div>`;
+  }
+  el.innerHTML = html;
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+function renderAll(){
+  renderOverall();
+  renderViz();
+  renderStats();
+  renderCards();
+  renderMainMountain();
+}
+
+buildStarfield();
+rotateReminder();
+setInterval(rotateReminder, 26000);
+renderAll();
+
+})();
+</script>
+</body>
+</html>
